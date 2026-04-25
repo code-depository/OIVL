@@ -1,0 +1,109 @@
+// Complete code for OIVL system
+// For any issue, communicate to Dr. Arijit Roy (e-mail: arijitroy@live.com) 
+// -------------------------------------------------------------------------
+// -------------------------------------------------------------------------
+#include <ezButton.h>
+#include <OneWire.h>
+#include <DallasTemperature.h>
+#define ONE_WIRE_BUS 3
+OneWire oneWire(ONE_WIRE_BUS);
+DallasTemperature sensors(&oneWire);
+ezButton SW(2);
+int voltageA1, voltageA2, a, state;
+int V_L=0;
+int dn=1;
+float Vs, Vr, Vd, VSS, VRR;
+float RDUT=22.0;
+float Id=0.0;
+float R=199.0;
+float tempVd=0.0;
+void setup() { 
+Serial.begin(9600);
+while(!Serial);
+delay (100);
+analogWriteResolution(10);
+analogReadResolution(14);
+Serial.println("OIVL is Setup Complete for I-V Measurement");
+sensors.begin();
+delay(100);
+sensors.requestTemperatures();
+Serial.print("Temperature: ");
+Serial.print(sensors.getTempCByIndex(0));
+Serial.print((char)176);
+Serial.println("C");
+delay(200);
+pinMode(A0,OUTPUT); 
+SW.setDebounceTime(50);
+SW.loop();
+state = SW.getState();
+if (state != LOW)
+  R=19.95;
+Serial.print("Mode: R = ");
+if(R<30.0)
+  Serial.print("20 Ohm, Imax = 250 mA\n");
+else
+  Serial.print("200 Ohm, Imax = 25 mA\n");
+Serial.print("SL No");
+Serial.print(",");
+Serial.print("V_DUT (V)");
+Serial.print(",");
+Serial.print("I_DUT (mA)");
+// 1st Data Set
+Serial.print(dn);
+Serial.print(",");
+Serial.print(Id);
+Serial.print(",");
+Serial.print(Id);
+Serial.print(",");
+Serial.print(Id);
+Serial.print(",");
+Serial.print(Id);
+Serial.print(",");
+Serial.print(Id);
+Serial.println();
+dn=dn+1;
+}
+void loop()
+{
+  if(V_L>1023|| Id>250)
+  { 
+    Serial.print("THE END\n");
+    analogWrite(A0,0);
+    while(true)
+  {}
+  }
+  VSS=0.0;
+  VRR=0.0;
+  analogWrite(A0,V_L);
+  delay(200);
+  voltageA1 = analogRead(1);
+  voltageA2 = analogRead(2);
+  delay (20);
+  for(a=1;a<11;a++)
+  {
+   voltageA1 = analogRead(1);
+   voltageA2 = analogRead(2);
+   Vs=(float(voltageA1))*5.0/16383.0;
+   Vr=(float(voltageA2))*5.0/16383.0;
+   VSS=VSS+Vs;
+   VRR=VRR+Vr;
+   delay(20);
+  }
+  VSS=VSS/10.0;
+  VRR=VRR/10.0;
+  Vd=(VSS - VRR);
+  Id = (VRR/R)*1000.0;
+  if(Vd>tempVd)
+  {
+   Serial.print(dn);
+   Serial.print(",");
+   Serial.print(Vd,5);
+   Serial.print(",");
+   Serial.print(Id,8);
+   Serial.print(",");
+   Serial.println();
+   tempVd=Vd;
+   dn=dn+1;
+  }
+  V_L=V_L+2;
+}
