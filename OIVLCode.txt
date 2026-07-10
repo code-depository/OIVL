@@ -1,6 +1,7 @@
 // Complete code for OIVL system
 // For any issue, communicate to Dr. Arijit Roy (e-mail: arijitroy@live.com) 
 // -------------------------------------------------------------------------
+// Rsearch Paper, https://doi.org/10.1088/1361-6552/ae7170
 // -------------------------------------------------------------------------
 #include <ezButton.h>
 #include <OneWire.h>
